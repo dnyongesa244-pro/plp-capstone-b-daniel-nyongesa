@@ -1,27 +1,28 @@
-## 1. Data Source & Licence
+# Data source, preparation, and privacy
 
-* **Source:** World Bank Global Findex Database (`GlobalFindexDatabase2025.csv`), covering survey waves 2011, 2014, 2017, 2021, 2022, 2024 across 174 economy and regional/income aggregate labels (162 economies with `incomegroupwb24` populated and 12 regional/income aggregates without `incomegroupwb24`) over 8,577 rows and 438 columns.
-* **Licence:** World Bank Open Data / Creative Commons Attribution 4.0 International (CC BY 4.0) (confirm exact release licence terms on the official World Bank Global Findex page when publishing).
-* **Access & Storage:** Downloaded from World Bank (`worldbank.org`); raw CSV is stored locally under `data/GlobalFindexDatabase2025.csv` and excluded from Git tracking via `.gitignore` (`*.csv`, `*.db`).
+## Source, license, and access
 
-## 2. Grain of Each Table & Fields Used
+- **Dataset:** World Bank, *Global Findex Database 2025*, country-level CSV (`GlobalFindexDatabase2025.csv`), covering the 2011, 2014, 2017, 2021, and 2024 survey waves. The supplied source file also contains 2022 observations.
+- **Official download page:** <https://www.worldbank.org/en/publication/globalfindex/download-data>
+- **Direct CSV download:** <https://thedocs.worldbank.org/en/doc/be6615202d1f08a25855c8ac2d615122-0050012025/related/GlobalFindexDatabase2025.csv>
+- **License:** World Bank open data is made available under the [Creative Commons Attribution 4.0 International license](https://creativecommons.org/licenses/by/4.0/). Attribute the World Bank and Global Findex Database when reusing the data; review the linked source page and license terms when redistributing.
+- **Date accessed:** 11 December 2026.
+- **Local file:** `data/GlobalFindexDatabase2025.csv` (downloaded by `python data/download_data.py`). The raw CSV is not tracked by Git; the download script uses the official direct URL. The dataset is below 50 MB.
+- The downloader requires `curl` on `PATH` to follow the World Bank's download redirect.
 
-* **Source / Raw Table (`findex_raw` from `GlobalFindexDatabase2025.csv`):**
+The source file used for this analysis contains **8,577 rows and 438 columns**. After cleaning, the SQLite database contains 7,893 economy rows and 684 regional/income aggregate rows across years and demographic categories. Counts refer to records, not unique respondents.
 
-  * **Grain:** One row per economy or regional/income aggregate (`countrynewwb`, `codewb`) × survey year (2011, 2014, 2017, 2021, 2022, 2024) × demographic dimension (`group`) × demographic subgroup (`group2`) (0 duplicate rows on `(countrynewwb, codewb, year, group, group2)`).
+## Grain and fields
 
-* **Clean Analytical Tables (loaded into SQLite / produced by `src/cleaning.py` and `01_cleaning.ipynb`):**
+- **Source rows:** One economy or regional/income aggregate × survey year × demographic dimension (`group`) × subgroup (`group2`). The expected key is `(countrynewwb, codewb, year, group, group2)`.
+- **`economies` table:** Rows whose `incomegroupwb24` is populated, at the same economy/year/group/subgroup grain.
+- **`aggregates` table:** Rows whose `incomegroupwb24` is null, at the same aggregate/year/group/subgroup grain.
+- **`cleaning_log` table:** One record per cleaning operation, with its quality dimension, row count, and action.
 
-  * **`economies_clean`** (Economy-level rows where `incomegroupwb24` is non-null): One row per economy (`countrynewwb`, `codewb`) × `year` × `group` × `group2`.
-  * **`aggregates_clean`** (Regional & income-group benchmark rows where `incomegroupwb24` is null): One row per regional/income aggregate (`countrynewwb`, `codewb`) × `year` × `group` × `group2`.
+Analysis fields include economy/aggregate labels and codes (`countrynewwb`, `codewb`), year, region and income group, adult population (`pop_adult`), demographic strata (`group`, `group2`), and adoption/usage indicators such as `account_t_d`, `fiaccount_t_d`, `mobileaccount_t_d`, `dig_acc`, `borrow_any_t_d`, and `fin4_d`. Indicator fields are proportions when populated; the cleaning function adds percentage helper columns for the core indicators.
 
-* **Fields Used:**
+## Ethics and Privacy Statement (Section 3.23)
 
-  * **Identifiers & Strata:** `countrynewwb`, `codewb`, `year`, `regionwb24_hi`, `incomegroupwb24`, `pop_adult`, `group` (`all`, `gender`, `income`, `age_cat`, `urbanicity`, `laborforce`, `education`), `group2` (`all`, `men`, `women`, `richest 60%`, `poorest 40%`, `age 25+`, `ages 15-24`, `rural`, `urban`, `out of laborforce`, `in laborforce`, `secondary edu or more`, `prim edu or less`).
-  * **Core Adoption & Usage Indicators (proportions 0.0–1.0):** `account_t_d` (8,487 non-null), `fiaccount_t_d` (8,395 non-null), `mobileaccount_t_d` (2,527 non-null), `borrow_any_t_d` (6,412 non-null), `fin4_d` (1,123 non-null), and `dig_acc` (1,375 non-null), alongside relevant `fin*` / `con*` payment and account indicators explored in `02_eda.ipynb`.
+The downloaded country-level file is an aggregated survey dataset, not respondent microdata. It contains no names, contact details, national identifiers, respondent IDs, or direct individual records. It does contain broad demographic categories such as gender, household-income group, age, urban/rural residence, labor-force status, and education. These are sensitive in context even though they are not attached to identifiable respondents.
 
-## 3. Ethics and Privacy Statement (Section 3.23)
-
-* **Personal or Sensitive Fields:** The raw Global Findex table contains no direct personal identifiers (such as names, national IDs, phone numbers, email addresses, street addresses, or individual respondent IDs) and no individual-level sensitive personal data (such as health status, biometrics, or criminal records). All values are population-weighted survey estimates/proportions grouped by economy, wave year, and broad demographic slices (`gender`, `income`, `age_cat`, `urbanicity`, `laborforce`, `education`).
-* **What Was Removed or Pseudonymised:** Because the dataset is already published in aggregated tabular form rather than respondent microdata, no individual respondent rows or PII columns needed to be stripped from raw microdata. In our cleaning pipeline (`src/cleaning.py`) and downstream SQLite/Excel/report outputs, we retain only economy/aggregate codes (`codewb`, `countrynewwb`), survey wave (`year`), demographic slice labels (`group`, `group2`), and aggregate metrics—never introducing respondent-level keys or exporting any raw/unverified individual records.
-* **Why Published Outputs Cannot Identify Individuals:** Every chart, SQL query output, KPI table, workbook (`reports/stakeholder_summary.xlsx`), and narrative report (`reports/executive_summary.md` / `.pdf`, `reports/slides.pdf`) presents macro-level country/regional figures or broad demographic subgroup averages across survey waves. Because no individual-level observations exist in the dataset and reporting is restricted to economy and group aggregates, no individual respondent can be re-identified from published outputs.
+No respondent-level personal fields were removed or pseudonymised because none are present in this country-level extract. The cleaning and analysis retain published economy/group labels and aggregate estimates only; they do not join to other data or create person-level keys. Published charts, SQL outputs, and the workbook report country-level or broad-subgroup averages, not respondent records. This substantially limits direct identification risk, but aggregate data cannot guarantee zero inference risk for every small population. Outputs should not be used to infer attributes about named individuals or small local communities.

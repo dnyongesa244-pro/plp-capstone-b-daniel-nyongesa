@@ -1,114 +1,80 @@
-# Global Findex Digital Payment & Mobile Money Expansion Analysis (2011–2024)
+# Global Findex: Financial Inclusion & Mobile Money (2011–2024)
 
-**Repository:** `plp-capstone-b-daniel-nyongesa`\
 **Author:** Daniel Nyongesa
+**Stakeholder:** VP of Growth & Product Strategy at a fintech/mobile-money provider
 
----
+## Business problem and decision
 
-## 1. Stakeholder
+Account ownership is expanding, but access does not necessarily translate into active digital use or equitable inclusion. This analysis helps a growth and product strategy team prioritize country markets and underserved segments for research, onboarding, and activation investment. Country-level survey estimates can inform prioritization; they do not establish that a specific product intervention will cause adoption.
 
-* **Primary Stakeholder:** VP of Growth & Product Strategy (Fintech & Mobile Money Expansion)
-* **Secondary Stakeholders:** Market Expansion / Partnerships Lead, Risk & Compliance Lead, and Analytics Engineering
+The analysis asks:
 
----
+1. How do account ownership, formal financial institution accounts, mobile money, and digital payment indicators vary across economies in the 2024 wave?
+2. Which demographic groups have the largest account-ownership gaps?
+3. How did account ownership change across the observed survey waves?
+4. How do mobile money and digital payment patterns differ from formal financial institution account ownership?
 
-## 2. Business Question
+Success is measured by a reproducible cleaning and SQLite pipeline, answered SQL questions, clearly defined 2024 KPIs, descriptive analysis and statistical tests, and decision recommendations with explicit coverage and inference limitations.
 
-How do digital-payment and mobile-money adoption patterns, demographic inclusion gaps, and multi-wave longitudinal trajectories across economies and segments in the World Bank Global Findex database (2011–2024) identify high-value expansion markets, underserved user segments, and sustained adoption versus churn/stagnation risks?
+## Key findings
 
----
+- The unweighted mean of country-level account-ownership estimates was **70.57%** in 2024 (141 economies), compared with **46.25%** in 2011 (144 economies). These are not population-weighted global totals.
+- In 2024, the corresponding means were **32.49%** for mobile money (81 reporting economies) and **46.17%** for digital accounts/payments (98 economies). Indicator coverage differs, so these means should not be read as a matched-sample activation gap.
+- Within-economy account-ownership gaps were **6.24 percentage points** by gender, **11.62 pp** by household income group, and **18.44 pp** by education group. Paired tests found these differences statistically significant; they describe country-level survey estimates, not individual-level causal effects.
 
-## 3. Decision It Informs
+## Tools
 
-Where to prioritize market entry, onboarding/activation campaigns, and product retention interventions—specifically deciding which economies and demographic segments (such as women, poorest 40%, ages 15–24, rural, and primary education or less) warrant focused mobile-money/digital-payment investment versus where adoption is already mature or stalling between survey waves.
+Python, pandas, NumPy, SQLite, SQL, Jupyter, Matplotlib, Seaborn, SciPy, Excel (`openpyxl`), and Looker Studio.
 
----
-
-## 4. Specific Analytical Questions
-
-1. **Active Usage & Digital Adoption Drivers:**\
-   How do overall account ownership (`account_t_d`), mobile money ownership (`mobileaccount_t_d`), financial institution accounts (`fiaccount_t_d`), and digital payment usage (`dig_acc`) vary across regions, income groups (`incomegroupwb24`), and demographic slices (`group` / `group2`) in the latest survey wave (2024)?
-
-2. **High-Value Markets & Segments:**\
-   Which economies (filtering out regional/income aggregates where `incomegroupwb24` is missing) and demographic segments combine high adult population scale (`pop_adult`) with strong mobile-money or digital-payment adoption—and how does Kenya (`KEN`) compare against regional and income-group peers?
-
-3. **Churn, Stagnation & Wave-over-Wave Retention:**\
-   Across Findex waves (2011, 2014, 2017, 2021, 2022, 2024), how do economy- and segment-level adoption trajectories evolve, and where are adoption declines or plateaus ("churn"/stagnation) concentrated when accounting for incomplete or missing survey waves?
-
-4. **Demographic Inclusion Gaps:**\
-   How wide are adoption gaps across gender (men vs. women), income (richest 60% vs. poorest 40%), age (age 25+ vs. ages 15–24), urbanicity (urban vs. rural), and education (secondary education or more vs. primary education or less), and are those gaps statistically significant across key cohorts?
-
----
-
-## 5. How Success Will Be Measured
-
-* **Reproducibility & Pipeline Integrity:**\
-  Cloning `plp-capstone-b-daniel-nyongesa` and running `src/cleaning.py` and `notebooks/01_cleaning.ipynb` through `03_analysis.ipynb` executes end-to-end without errors, logs all cleaning steps and six-dimension data-quality checks, populates the SQLite database cleanly, and reproduces every table, SQL result, statistical test, and chart.
-
-* **Deliverable Completeness:**\
-  Every required file (`README.md`, `data/README.md`, `src/cleaning.py`, `notebooks/01_cleaning.ipynb`, `notebooks/02_eda.ipynb`, `notebooks/03_analysis.ipynb`, `sql/queries.sql`, `reports/executive_summary.md` or `.pdf`, `reports/visual_report.pdf` or `dashboard.png` with live link in `README.md`, `reports/slides.pdf` up to 10 slides, `reports/stakeholder_summary.xlsx`, and `requirements.txt`) is present at its exact path and meets the rubric.
-
-* **Decision Utility:**\
-  Findings translate directly into concrete market/segment prioritization and retention recommendations backed by quantified adoption rates, wave-to-wave shifts, statistical tests, and explicit data limitations (such as aggregate country/group survey rows rather than individual user transaction logs).
-
----
-
-## 6. Repository Structure
+## Repository structure
 
 ```text
-plp-capstone-b-daniel-nyongesa/
-├── data/
-│   └── README.md                  # Data dictionary, source details, and schema notes
-├── notebooks/
-│   ├── 01_cleaning.ipynb          # Data ingestion, quality checks, and SQLite load
-│   ├── 02_eda.ipynb               # Exploratory data analysis across waves and regions
-│   └── 03_analysis.ipynb          # Hypothesis testing, cohort gaps, and Kenya benchmarking
-├── reports/
-│   ├── executive_summary.md       # Concise strategic brief for stakeholders (or .pdf)
-│   ├── visual_report.pdf          # Static visual report (or dashboard.png + live link)
-│   ├── slides.pdf                 # Executive presentation deck (max 10 slides)
-│   └── stakeholder_summary.xlsx   # Formatted summary tables and KPI metrics
-├── sql/
-│   └── queries.sql                # Analytical SQL queries against the SQLite database
-├── src/
-│   └── cleaning.py                # Modular data cleaning and validation pipeline
-├── requirements.txt               # Python dependencies
-└── README.md                      # Project overview and setup instructions
+data/
+  README.md                 Source, license, privacy, and download instructions
+  download_data.py          Downloads the public source CSV
+notebooks/
+  01_cleaning.ipynb         Six-dimension audit, reusable cleaning, SQLite load
+  02_eda.ipynb              Univariate, bivariate, segment, and wave analysis
+  03_analysis.ipynb         SQL results, KPI scorecard, statistical tests
+reports/
+  executive_summary.md      Findings, recommendations, impact, limitations
+  slides.pdf                Seven-slide presentation
+  build_slides.py           Rebuilds the presentation PDF
+  visual_report.pdf         Two-page analysis visualization
+  build_visual_report.py    Rebuilds the visual report from SQLite
+  stakeholder_summary.xlsx  Filterable stakeholder workbook
+  build_stakeholder_summary.py Rebuilds the workbook from SQLite
+sql/queries.sql             Five commented analytical SQL queries
+src/cleaning.py             Reusable cleaning and SQLite functions
+requirements.txt            Python dependencies
 ```
 
----
+## How to run
 
-## 7. Quickstart & Reproduction Instructions
+The public source CSV is not committed to this repository. From the repository root, download it and install the dependencies:
 
-1. **Clone the repository:**
+```bash
+python data/download_data.py
+python -m pip install -r requirements.txt
+```
 
-   ```bash
-   git clone https://github.com/<your-username>/plp-capstone-b-daniel-nyongesa.git
-   cd plp-capstone-b-daniel-nyongesa
-   ```
+Then run the notebooks in order from the repository root:
 
-2. **Create a virtual environment and install dependencies:**
+```bash
+jupyter nbconvert --to notebook --execute --inplace notebooks/01_cleaning.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/02_eda.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/03_analysis.ipynb
+```
 
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
+The first notebook creates `findex_clean.db`; the later notebooks consume it. The database, source CSV, and dashboard export CSV are generated/local files and are not required to be committed. To interactively execute notebooks, open them in Jupyter and run all cells in the same order.
+Rebuild the stakeholder workbook, visual report, and presentation after the notebook run with `python reports/build_stakeholder_summary.py`, `python reports/build_visual_report.py`, and `python reports/build_slides.py`. The data downloader requires `curl` on `PATH`.
 
-3. **Run the cleaning pipeline & notebooks:**
+## Dashboard and reports
 
-   ```bash
-   python src/cleaning.py
-   jupyter nbconvert --to notebook --execute --inplace notebooks/01_cleaning.ipynb
-   jupyter nbconvert --to notebook --execute --inplace notebooks/02_eda.ipynb
-   jupyter nbconvert --to notebook --execute --inplace notebooks/03_analysis.ipynb
-   ```
+- **Live Looker Studio dashboard:** [View the dashboard](https://datastudio.google.com/reporting/d80cff74-9369-4a26-969b-3f4749eb0fa4)
+- [Executive summary](reports/executive_summary.md)
+- [Visual report PDF](reports/visual_report.pdf)
+- [Presentation slides](reports/slides.pdf)
+- [Stakeholder workbook](reports/stakeholder_summary.xlsx)
 
----
-
-## 8. Interactive Dashboard & Reports
-
-* **Live Dashboard Link:** `[Add Live Dashboard URL Here]`
-* **Executive Summary:** `reports/executive_summary.md`
-* **Slide Deck:** `reports/slides.pdf`
-* **Stakeholder Workbook:** `reports/stakeholder_summary.xlsx`
+The published dashboard opens without signing in and includes an income trend, demographic and regional breakdowns, and year/region controls. **It currently shows KPI values (69.63% account ownership, 36.25% mobile money, 46.07% digital accounts/payments) that do not match the reproducible notebook/workbook results (70.57%, 32.49%, 46.17%).** Refresh its connected source/report before submission. It also has year/region dropdowns rather than the date-range/channel controls in the Duka Lab instructions; those controls do not match this Global Findex dataset.
