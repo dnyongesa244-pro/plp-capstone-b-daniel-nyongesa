@@ -44,6 +44,7 @@ reports/
   build_visual_report.py    Rebuilds the visual report from SQLite
   stakeholder_summary.xlsx  Filterable stakeholder workbook
   build_stakeholder_summary.py Rebuilds the workbook from SQLite
+chatsreport/                 Generated chart images (ignored by Git)
 sql/queries.sql             Five commented analytical SQL queries
 src/cleaning.py             Reusable cleaning and SQLite functions
 requirements.txt            Python dependencies
@@ -67,6 +68,7 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/03_analysis.ipynb
 ```
 
 The first notebook creates `findex_clean.db`; the later notebooks consume it. The database, source CSV, and dashboard export CSV are generated/local files and are not required to be committed. To interactively execute notebooks, open them in Jupyter and run all cells in the same order.
+The EDA and analysis notebooks save each generated chart as a high-resolution PNG in `chatsreport/`; rerunning a notebook overwrites the matching image. This folder is ignored by Git.
 Rebuild the stakeholder workbook, visual report, and presentation after the notebook run with `python reports/build_stakeholder_summary.py`, `python reports/build_visual_report.py`, and `python reports/build_slides.py`. The data downloader requires `curl` on `PATH`.
 
 ## Dashboard and reports
